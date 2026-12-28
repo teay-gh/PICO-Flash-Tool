@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; object-src 'none'; base-uri 'none'">
+  <title>PICO 烧录工具</title>
+  <script src="i18n.js"></script>
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="studio.css">
+  <link rel="stylesheet" href="pico.css">
+  <link rel="stylesheet" href="repository.css">
+  <script src="repository.js" defer></script>
+  <script src="recycle.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-chip" viewBox="0 0 24 24"><rect x="6" y="5" width="12" height="14" rx="2"/><rect x="9.5" y="9" width="5" height="6" rx=".7"/><path d="M3.5 8h2.4m-2.4 4h2.4m-2.4 4h2.4m12.1-8h2.5m-2.5 4h2.5m-2.5 4h2.5M10 3v2m4-2v2m-4 14v2m4-2v2"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 4h8l4 4v12H6zM14 4v5h4m-9 4h6m-6 3h6"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5.6 12h12.8M12 5.6v12.8"/></symbol>
+    <symbol id="i-import" viewBox="0 0 24 24"><path d="M12 3v12m-4-4 4 4 4-4M5 15v5h14v-5"/></symbol>
+    <symbol id="i-export" viewBox="0 0 24 24"><path d="M12 15V3m-4 4 4-4 4 4M5 15v5h14v-5"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.4A8.6 8.6 0 0 1 9.6 4 8.3 8.3 0 1 0 20 14.4z"/></symbol>
+    <symbol id="i-flash" viewBox="0 0 24 24"><path d="m13.5 3-8 10h5.8l-.8 8 8-10h-5.8z"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="m15 6 3 3M5 19l4-.7 10-10a2 2 0 0 0-3-3l-10 10z"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14M9 7V4.8h6V7M7 7l.8 13h8.4L17 7m-6.4 3v6m2.8-6v6"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5.5 12h13"/></symbol>
+    <symbol id="i-max" viewBox="0 0 24 24"><rect x="5.5" y="5.5" width="13" height="13" rx="1.6"/></symbol>
+    <symbol id="i-restore" viewBox="0 0 24 24"><rect x="4" y="8.6" width="11.4" height="11.4" rx="1.6"/><path d="M8.2 8.6V6.2a1.6 1.6 0 0 1 1.6-1.6h8.1a1.6 1.6 0 0 1 1.6 1.6v8.1a1.6 1.6 0 0 1-1.6 1.6h-2.4"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6.6 6.6l10.8 10.8m0-10.8L6.6 17.4"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5.5" y="10" width="13" height="10" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 4v2"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol>
+  </svg>
+  <header class="titlebar">
+    <div class="tb-brand">
+      <span class="tb-logo" aria-hidden="true">T</span>
+      <span class="tb-name">PICO 烧录工具</span>
+    </div>
+    <div class="tb-win">
+      <button class="win-btn" data-window="min" title="最小化" aria-label="最小化"><svg class="ic"><use href="#i-minus"/></svg></button>
+      <button class="win-btn" id="maximize" data-window="max" title="最大化 / 还原" aria-label="最大化 / 还原">
+        <svg class="ic ic-max"><use href="#i-max"/></svg><svg class="ic ic-restore"><use href="#i-restore"/></svg>
+      </button>
+      <button class="win-btn win-close" data-window="close" title="关闭" aria-label="关闭"><svg class="ic"><use href="#i-close"/></svg></button>
+    </div>
+  </header>
+  <div class="shell">
+    <nav class="activity" aria-label="活动栏">
+      <button class="act-btn active" id="flash-nav" type="button" title="烧录" aria-label="烧录" aria-pressed="true"><svg class="ic" aria-hidden="true"><use href="#i-flash"/></svg></button>
+      <button class="act-btn" id="projects-nav" type="button" title="项目" aria-label="项目" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg></button>
+      <div class="act-foot">
+        <button class="act-btn" id="trash-nav" type="button" title="回收站" aria-label="回收站" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg></button>
+        <button class="act-btn" id="language-toggle" type="button" title="切换为英文" aria-label="切换为英文"><span aria-hidden="true">中</span></button>
+        <button class="act-btn" id="theme-toggle" type="button" title="切换浅色主题" aria-label="切换浅色主题"><svg class="ic"><use href="#i-sun"/></svg></button>
+      </div>
+    </nav>
+    <aside class="sidebar" aria-labelledby="sidebar-title">
+      <div class="side-header">
+        <div class="side-head" id="sidebar-title">项目</div>
+        <div class="actions">
+          <button class="small-action" id="import-project" title="导入项目" aria-label="导入项目" hidden><svg class="ic" aria-hidden="true"><use href="#i-import"/></svg></button>
+          <button class="small-action" id="new-project" title="新建项目" aria-label="新建项目" hidden><svg class="ic"><use href="#i-plus"/></svg></button>
+        </div>
+      </div>
+      <nav class="side-nav" id="projects" aria-label="项目列表"></nav>
+      <nav class="side-nav" id="trash-sections" aria-label="回收站分类" hidden>
+        <button type="button" class="nav-row active" data-trash-section="projects" aria-current="true"><span class="bar"></span><span class="nav-label">项目</span></button>
+        <button type="button" class="nav-row" data-trash-section="files"><span class="bar"></span><span class="nav-label">文件</span></button>
+      </nav>
+      <div class="side-foot" id="project-footer" hidden>
+        <button class="workspace-link" id="open-workspace"><svg class="ic"><use href="#i-folder"/></svg><span>打开项目工作区</span></button>
+      </div>
+    </aside>
+
+    <main class="content" id="content">
+      <section class="page active" id="flash-page">
+        <div id="empty-flash" class="empty-workbench" hidden>
+          <div class="empty-mark"><svg class="ic"><use href="#i-flash"/></svg></div>
+          <p class="muted-note">请先在项目页创建项目。</p>
+          <button class="btn btn-accent" id="open-projects">前往项目</button>
+        </div>
+        <div class="stack" id="flash-view" hidden>
+          <div class="page-heading">
+            <div class="heading-text"><h1 class="hero-title" id="flash-title"></h1></div>
+          </div>
+          <div class="work-grid">
+            <section class="card flash-file-card">
+              <div class="card-head"><h2 class="card-title">烧录文件</h2><span class="card-sub" id="flash-asset-count"></span></div>
+              <div class="flash-scroll-frame flash-files">
+                <div class="flash-scroll" id="flash-assets"></div>
+              </div>
+            </section>
+            <section class="card target-card">
+              <div class="card-head"><h2 class="card-title">烧录目标</h2><span class="stat-dot" id="target-dot"></span><span class="card-sub" id="target-status" role="status"></span></div>
+              <div class="card-body">
+                <div class="flash-modes" id="flash-modes" role="group" aria-label="烧录方式">
+                  <button class="flash-mode on" type="button" data-mode="combined" aria-pressed="true">
+                    <span class="flash-mode-icons" aria-hidden="true">
+                      <span class="flash-mode-icon"><svg class="ic"><use href="#i-chip"/></svg></span>
+                      <span class="flash-mode-icon"><svg class="ic"><use href="#i-file"/></svg></span>
+                    </span>
+                    <span>UF2+文件</span>
+                  </button>
+                  <button class="flash-mode" type="button" data-mode="firmware" aria-pressed="false">
+                    <span class="flash-mode-icons" aria-hidden="true">
+                      <span class="flash-mode-icon"><svg class="ic"><use href="#i-chip"/></svg></span>
+                    </span>
+                    <span>UF2</span>
+                  </button>
+                </div>
+                <div class="flash-actions">
+                  <button class="btn flash-button" id="auto-flash" type="button" disabled>自动烧录</button>
+                  <button class="btn btn-accent flash-button" id="flash"><svg class="ic"><use href="#i-flash"/></svg><span>开始烧录</span></button>
+                </div>
+              </div>
+            </section>
+          </div>
+          <section class="card log-card">
+            <div class="card-head"><h2 class="card-title">烧录日志</h2><span class="card-sub" id="flash-stage">等待烧录</span></div>
+            <div class="progress-line" role="progressbar" id="progress" aria-label="烧录进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+              <div class="progress-fill" id="progress-fill"></div>
+            </div>
+            <div class="flash-scroll-frame log-frame">
+              <div class="flash-scroll log-console" id="logs" role="log" aria-live="polite" tabindex="0"></div>
+            </div>
+          </section>
+        </div>
+      </section>
+      <section class="page" id="projects-page">
+        <div id="empty-projects" class="empty-workbench" hidden>
+          <div class="empty-mark"><svg class="ic"><use href="#i-folder"/></svg></div>
+          <h1 class="hero-title">项目</h1>
+          <p class="muted-note">创建一个项目，导入要烧录的文件。</p>
+          <div class="actions">
+            <button class="btn" id="empty-import"><svg class="ic" aria-hidden="true"><use href="#i-import"/></svg>导入项目</button>
+            <button class="btn btn-accent" id="empty-new"><svg class="ic"><use href="#i-plus"/></svg>新建项目</button>
+          </div>
+        </div>
+        <div id="project-view" hidden>
+          <div class="repo-title project-heading">
+            <h1 class="hero-title" id="project-title"></h1>
+            <div class="actions">
+              <button class="btn" id="export-project"><svg class="ic" aria-hidden="true"><use href="#i-export"/></svg>导出项目</button>
+              <button class="btn compact" id="rename-project"><svg class="ic"><use href="#i-edit"/></svg>重命名项目</button>
+              <button class="btn compact" id="remove-project"><svg class="ic"><use href="#i-trash"/></svg>移除项目</button>
+            </div>
+          </div>
+          <div class="seg repo-seg" id="repo-tabs" role="group" aria-label="文件类别">
+            <span class="seg-thumb seg-thumb-init"></span>
+            <button class="seg-opt" data-category="firmware" aria-pressed="true">UF2</button>
+            <button class="seg-opt" data-category="main" aria-pressed="false">main</button>
+            <button class="seg-opt" data-category="other" aria-pressed="false">其他文件</button>
+          </div>
+          <div class="repo-toolbar">
+            <input class="repo-search" id="repo-search" type="search" aria-label="搜索文件" placeholder="搜索">
+          </div>
+          <nav id="repo-crumb" class="repo-crumb" aria-label="当前文件夹" hidden></nav>
+          <div class="repo-drop" id="repo-drop" role="region" aria-label="项目文件仓库" tabindex="0">
+            <div class="repo-grid" id="repo-grid"></div>
+            <p class="repo-empty" id="repo-empty" hidden></p>
+          </div>
+        </div>
+      </section>
+      <section class="page" id="trash-page">
+        <h1 class="hero-title repo-title" id="trash-title">项目</h1>
+        <div class="seg repo-seg" id="trash-tabs" role="group" aria-label="文件回收站类别" hidden>
+          <span class="seg-thumb seg-thumb-init"></span>
+          <button class="seg-opt" type="button" data-trash-category="firmware">UF2</button>
+          <button class="seg-opt" type="button" data-trash-category="main">main</button>
+          <button class="seg-opt" type="button" data-trash-category="other">其他文件</button>
+        </div>
+        <div class="actions trash-toolbar">
+          <button class="btn" id="trash-refresh" type="button">刷新</button>
+          <button class="btn" id="trash-restore" type="button">恢复所选</button>
+          <button class="btn repo-danger" id="trash-purge" type="button">彻底删除所选</button>
+          <button class="btn repo-danger" id="trash-clear" type="button">清空回收站</button>
+        </div>
+        <div class="repo-grid" id="trash-grid"></div>
+        <p class="trash-empty" id="trash-empty" hidden>回收站是空的</p>
+      </section>
+    </main>
+  </div>
+  <dialog class="ask-box" id="modal" aria-labelledby="modal-title">
+    <form id="modal-form">
+      <div class="ask-title" id="modal-title"></div>
+      <div class="modal-body" id="modal-body"></div>
+      <div class="ask-btns">
+        <button class="btn ask-btn" type="button" id="modal-cancel">取消</button>
+        <button class="btn ask-btn" type="button" id="modal-alternate" hidden>覆盖</button>
+        <button class="btn btn-accent ask-btn ask-ok" type="submit" id="modal-ok">确定</button>
+      </div>
+    </form>
+  </dialog>
+  <div class="toast" id="toast" role="status"></div>
+</body>
+</html>

@@ -1,0 +1,515 @@
+/* Components adapted from EAI Studio XPU. See THIRD_PARTY_NOTICES.md. */
+/* ---------- hidden 属性兜底 ----------
+   任何类上的 display 声明都会盖掉 UA 的 [hidden]{display:none}（.btn/.rp-grid 都踩过），
+   统一强制：带 hidden 就不显示。 */
+[hidden] { display: none !important; }
+
+/* ---------- 调色板 · 深色（默认） ---------- */
+html[data-theme="dark"] {
+  --BG: #0F1117;
+  --CARD: #171A23;
+  --CARD_ALT: #1F2330;
+  --LINE: #2A2F3E;
+  --LINE_SOFT: #212634;
+  --SIDE: #12141C;
+  --SIDE_HOVER: #1D2130;
+  --SIDE_ACTIVE: #232A3D;
+  --SIDE_ACTIVE_FG: #F2F5FF;
+  --SIDE_TEXT: #B9C0D4;
+  --SIDE_MUTED: #727B94;
+  --SIDE_DIVIDER: #232838;
+  --INK: #EAEDF6;
+  --INK2: #A7AFC4;
+  --INK3: #6E768C;
+  --INK_INV: #FAFBFF;
+  --ACCENT: #7C93EE;
+  --ACCENT_HOVER: #93A8F5;
+  --ACCENT_SOFT: #242A3F;
+  --ACCENT_LINE: #5F79E0;
+  --AI_ACT_BG: rgba(124, 147, 238, .16);    /* 动作确认卡：跟聊天气泡区分的底色/描边 */
+  --AI_ACT_LINE: #5F79E0;
+  --ACCENT_TEXT: #A6B7F2;
+  --BTN2_BG: #262C3E;
+  --BTN2_FG: #E4E9F7;
+  --BTN2_ACTIVE: #303850;
+  --OK: #57B79B;
+  --OK_SOFT: #1B2A28;
+  --WARN: #C9A961;
+  --WARN_SOFT: #2E2A1F;
+  --ERR: #D0706C;
+  --ERR_SOFT: #33232A;
+  --INFO: #77AECD;
+  --INFO_SOFT: #1B2634;
+  --USER_BG: #4A5C9E;
+  --BOT_BG: #202635;
+  --SHADOW: #06070C;
+  --LOG_BG: #0B0D14;
+  --LOG_FG: #C9D2E8;
+  --CLOSE_HOVER: #C42B1C;
+  /* 窗口按钮悬停（深色为极淡白光；浅色复用 SIDE_HOVER，见下） */
+  --WIN_BTN_HOVER: #ffffff14;
+  --WIN_BTN_FG: #B9C0D4;
+  /* AI 面板浮层分离度（用户 2026-10-14「黑底下和下方内容分离不足」、2026-10-15「再加强」）：
+     亮一档描边 + 三层深色投影（整条 box-shadow 存进令牌），把面板从同色的卡片堆里托出来 */
+  --AI_PANEL_EDGE: #4C5878;
+  --AI_PANEL_SHADOW: 0 28px 64px rgba(0, 0, 0, .72), 0 10px 24px rgba(0, 0, 0, .55), 0 2px 8px rgba(0, 0, 0, .4);
+}
+
+/* ---------- 调色板 · 浅色 ---------- */
+html[data-theme="light"] {
+  --BG: #F5F7FC;
+  --CARD: #FCFCFE;
+  --CARD_ALT: #EDEFF7;
+  --LINE: #DDE2F0;
+  --LINE_SOFT: #E9ECF6;
+  --SIDE: #FAFBFE;
+  --SIDE_HOVER: #EAEDF7;
+  --SIDE_ACTIVE: #E0E7F8;
+  --SIDE_ACTIVE_FG: #1A2140;
+  --SIDE_TEXT: #3A4258;
+  --SIDE_MUTED: #7C8499;
+  --SIDE_DIVIDER: #E6EAF4;
+  --INK: #1B2130;
+  --INK2: #5A6379;
+  --INK3: #8B93A8;
+  --INK_INV: #FAFBFF;
+  --ACCENT: #4C63D8;
+  --ACCENT_HOVER: #3F55C4;
+  --ACCENT_SOFT: #E8EBF7;
+  --ACCENT_LINE: #5971D6;
+  --AI_ACT_BG: rgba(76, 99, 216, .09);
+  --AI_ACT_LINE: #5971D6;
+  --ACCENT_TEXT: #3C4FA8;
+  --BTN2_BG: #E7EAF5;
+  --BTN2_FG: #2A3247;
+  --BTN2_ACTIVE: #D8DDEE;
+  --OK: #3D9077;
+  --OK_SOFT: #E4F0EB;
+  --WARN: #94743A;
+  --WARN_SOFT: #F5F0E4;
+  --ERR: #B95C5C;
+  --ERR_SOFT: #F6E9E9;
+  --INFO: #4A88B0;
+  --INFO_SOFT: #E8F0F7;
+  --USER_BG: #4A5CB4;
+  --BOT_BG: #E9EDF7;
+  --SHADOW: #C3C9DC;
+  /* 浅色界面日志底太黑（用户 2026-10-15）：换成浅灰蓝（同 BTN2 家族），文字用次级墨色；
+     深色主题保持终端黑不变。 */
+  --LOG_BG: #EFF1F8;
+  --LOG_FG: #2A3247;
+  --CLOSE_HOVER: #C42B1C;
+  --WIN_BTN_HOVER: #EAEDF7;
+  --WIN_BTN_FG: #3A4258;
+  /* AI 面板浮层分离度（与深色同构的两枚令牌；SHADOW 存整条 box-shadow） */
+  --AI_PANEL_EDGE: #D2D9EC;
+  --AI_PANEL_SHADOW: 0 18px 48px rgba(15, 20, 40, .22);
+}
+
+/* ---------- 基础 ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body { height: 100%; }
+
+body {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--BG);
+  color: var(--INK);
+  font-family: "Microsoft YaHei UI", "Microsoft YaHei", "Segoe UI", sans-serif;
+  font-size: 10pt;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  -webkit-user-select: none;
+  user-select: none;
+  cursor: default;
+}
+
+button { font-family: inherit; }
+
+/* 主题热切换：120ms，仅过渡颜色属性（不动几何 → 无布局跳动） */
+body, .titlebar, .tb-name, .tb-logo, .win-btn,
+.activity, .act-btn, .sidebar, .side-head, .side-nav, .nav-row, .nav-row .bar,
+.side-foot, .side-settings, .content, .card, .card-title, .card-sub, .stat,
+.stat-label, .stat-val, .stat-hint, .flow-step, .flow-arrow,
+.seg, .seg-opt, .switch, .switch .knob, .switch-status, .mono-line,
+.restart-hint, .btn, .muted-note {
+  transition: background-color 160ms ease, color 160ms ease,
+              border-color 160ms ease, box-shadow 160ms ease;
+}
+/* 位移与缩放走非线性缓动（先快后缓、末端轻微回弹），和训练设备段选同一条曲线。
+   按钮类**不做**按下位移/缩放：一按一弹会「闪」（用户点名不要，测试/保存这种按钮只留变色）。 */
+.switch, .switch .knob, .ds-pick {
+  transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease,
+              box-shadow 160ms ease, transform 300ms cubic-bezier(.34, 1.32, .5, 1);
+}
+/* 段选（页签这类按钮）：按下轻微下沉、松手回弹。
+   用户 2026-10-14 细化：回弹只许出现在【松开鼠标按键】时——按下过程要直落不回弹
+   （原来按下也走回弹曲线：1→.959→.96 中途回弹，用户看到「不松手也会回弹」）。
+   做法：按下方向换快速平滑缓动（:active 自带 transition），松手方向保留回弹曲线。 */
+.seg-opt {
+  transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease,
+              box-shadow 160ms ease, transform 300ms cubic-bezier(.34, 1.32, .5, 1);
+}
+.seg-opt:active { transform: scale(.96); transition: transform 120ms ease; }
+/* 左侧导航行 + 活动栏图标（用户 2026-10-14）：与段选同款动效 —— 按住下沉、松手回弹；
+   回弹只出现在松开鼠标按键时（按下 120ms 平滑直落不回弹，同 .seg-opt 口径） */
+.nav-row, .act-btn {
+  transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease,
+              box-shadow 160ms ease, transform 300ms cubic-bezier(.34, 1.32, .5, 1);
+}
+.nav-row:active, .act-btn:active { transform: scale(.96); transition: transform 120ms ease; }
+/* 活动栏图标单独加大按下深度（用户 2026-10-14：.96 力度不够） */
+.act-btn:active { transform: scale(.88); }
+/* 普通动作按钮（保存 / 测试）：只变色，不做按下位移缩放（一按一弹会「闪」） */
+.btn, .ds-btn2 {
+  transition: background-color 160ms ease, color 160ms ease,
+              border-color 160ms ease, box-shadow 160ms ease;
+}
+
+/* 图标统一：内联线性 SVG，stroke 取 currentColor，圆角端点 */
+.ic {
+  width: 20px;
+  height: 20px;
+  display: block;
+  flex: none;
+  pointer-events: none;
+}
+
+/* ---------- 标题栏（40px） ---------- */
+.titlebar {
+  flex: 0 0 40px;
+  height: 40px;
+  display: flex;
+  align-items: stretch;
+  background: var(--SIDE);
+  /* 最上面那条分隔线：用 inset 阴影不占布局，窗口按钮保持 46x40、品牌区不位移 */
+  box-shadow: inset 0 -1px 0 var(--SIDE_DIVIDER);
+  -webkit-app-region: drag;
+  /* 顶栏永远在最上（用户 2026-10-25：选择任务页被 .mode-mask 整窗遮罩盖住，
+     连最小化/关闭按钮都点不到）——标题栏浮在遮罩之上，窗口按钮照常可用 */
+  position: relative;
+  z-index: 200;
+}
+
+/* 非最大化时顶部右角随窗口圆角；最大化 → 直角 */
+html:not(.maximized) .titlebar { border-top-right-radius: 8px; }
+html:not(.maximized) .tb-win { border-top-right-radius: 8px; }
+/* 设置钮（活动栏最下角）同款范式（用户 2026-10-16）：小窗窗口整体圆角 → 按压高亮
+   左下角跟 8px 圆角；最大化/全屏 → 维持直角 */
+html:not(.maximized) .act-foot .act-btn[data-page="settings"] { border-bottom-left-radius: 8px; }
+
+.tb-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 14px;
+  min-width: 0;
+}
+/* 标题栏左上角应用图标：与 EProject 的 .app-mark 同位置同尺寸（左起 14px / 18×18 / gap 8px） */
+.tb-logo { width: 18px; height: 18px; display: block; flex: 0 0 auto; }
+.tb-name { font-size: 10pt; font-weight: 700; color: var(--INK); white-space: nowrap; }
+
+.tb-win {
+  margin-left: auto;
+  display: flex;
+  align-items: stretch;
+  overflow: hidden;
+  -webkit-app-region: no-drag;
+}
+.win-btn {
+  width: 46px;
+  height: 100%;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--WIN_BTN_FG);
+  display: grid;
+  place-items: center;
+  cursor: default;
+}
+.win-btn .ic { width: 15px; height: 15px; }
+.win-btn:hover { background: var(--WIN_BTN_HOVER); color: var(--SIDE_ACTIVE_FG); }
+.win-btn.win-close:hover { background: var(--CLOSE_HOVER); color: #ffffff; }
+/* 还原态显示两个叠放方框 */
+.win-btn .ic-restore { display: none; }
+.win-btn.restore .ic-max { display: none; }
+.win-btn.restore .ic-restore { display: block; }
+
+/* ---------- 外壳 ---------- */
+.shell {
+  flex: 1 1 auto;
+  display: flex;
+  min-height: 0;
+}
+
+/* ---------- 活动栏（56px） ---------- */
+.activity {
+  flex: 0 0 56px;
+  width: 56px;
+  background: var(--SIDE);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  padding: 0;              /* 图标顶着最上面：不收上边距，第一个格子紧贴标题栏下的分隔线 */
+}
+.act-btn {
+  width: 56px;
+  height: 48px;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--SIDE_MUTED);
+  display: grid;
+  place-items: center;
+  cursor: default;
+}
+.act-btn:hover { background: var(--SIDE_HOVER); color: var(--SIDE_TEXT); }
+.act-btn.active { background: var(--SIDE_ACTIVE); color: var(--SIDE_ACTIVE_FG); }
+
+/* 训练中心的播放三角墨迹偏小（10.4x12.8 / 24 视框），单独放大一档到 23px */
+.act-btn[data-group="训练中心"] .ic { width: 23px; height: 23px; }
+
+/* 活动栏底部（左下角）：设置图标钉在最下角，与上方分组图标分开 */
+.act-foot {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  padding: 0;               /* 顶格：齿轮格子直接贴到窗口左下角 */
+}
+
+/* ---------- 侧栏（252px） ---------- */
+.sidebar {
+  flex: 0 0 252px;
+  width: 252px;
+  background: var(--SIDE);
+  border-left: 1px solid var(--SIDE_DIVIDER);    /* 与左侧图标栏的分隔线，格式同页脚工程区界限 */
+  border-right: 1px solid var(--SIDE_DIVIDER);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.side-head {
+  padding: 18px 16px 12px;
+  font-size: 11px;          /* 原 10pt=13.33px 偏大；对齐 EProject 的组标题 11px */
+  font-weight: 600;
+  color: var(--SIDE_MUTED);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.side-nav {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 0 0 8px;          /* 左右不留白：选中/悬停底色顶格铺满整栏 */
+}
+.nav-row {
+  display: flex;
+  align-items: center;
+  height: 36px;              /* 原 27px：上下各加高（行内容仍垂直居中）*/
+  border-radius: 0;          /* 顶格条不要圆角 */
+  padding-left: 8px;         /* 原 13px：指示条与文字整体左移 5px */
+  font-size: 13px;          /* 原 13pt=17.33px：CSS px 已是逻辑像素，按 Tk 的 pt 值设会大一整圈 */
+  color: var(--SIDE_TEXT);
+  cursor: default;
+  outline: none;
+}
+.nav-row:hover { background: var(--SIDE_HOVER); }
+/* 训练中：训练中心其余页灰掉且不可点（用户 2026-10-19） */
+.nav-row.locked { opacity: 0.38; pointer-events: none; cursor: default; }
+.nav-row.locked:hover { background: transparent; }
+.nav-row.locked.active { opacity: 0.55; }
+.nav-row.active { background: var(--SIDE_ACTIVE); color: var(--SIDE_ACTIVE_FG); }
+
+.nav-row .bar {
+  flex: none;
+  width: 3px;
+  height: 12px;
+  border-radius: 2px;
+  background: transparent;
+  margin-right: 9px;
+}
+.nav-row.active .bar { background: var(--ACCENT); }
+.nav-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.side-foot {
+  flex: none;
+  border-top: 1px solid var(--SIDE_DIVIDER);
+  padding: 10px 8px;
+}
+/* 侧栏页脚：工程块（状态小圆点 / 工程名 / 路径）+ 切换·新建 + 设置收在右下角 */
+.proj-row { display: flex; align-items: center; padding: 0 5px; }
+/* 状态用颜色表示，不写文字描述：灰=未知/未连接，黄=连接中，绿=已连上，红=失败（原因放 title） */
+.proj-dot {
+  flex: none; width: 8px; height: 8px; border-radius: 50%;
+  margin-right: 7px; background: #9AA1B2;
+}
+.proj-dot.ok   { background: var(--OK, #3D9077); }
+.proj-dot.warn { background: #E0A93B; }
+.proj-dot.err  { background: var(--ERR, #B95C5C); }
+
+/* ---------- 内容区 ---------- */
+.content {
+  position: relative;        /* 未选工程弹窗（.np-mask）的定位基准，用户 2026-10-17 */
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  background: var(--BG);
+  overflow-y: auto;
+  overflow-x: hidden;
+  /* 滚动条整条隐藏（用户 2026-10-21：总览不要滚动条、不用滚动）：
+     原 scrollbar-gutter:stable 是为防滚动条出没时内容宽抖 10px——现在滚动条
+     width:0 永不占宽，槽位也没必要常驻。 */
+  scrollbar-width: none;
+}
+.content::-webkit-scrollbar { width: 0; height: 0; display: none; }
+.page { display: none; padding: 30px; }
+.page.active { display: block; }
+
+.hero-title {
+  margin: 0;
+  font-size: 20pt;
+  font-weight: 700;
+  color: var(--INK);
+  line-height: 1.25;
+}
+.hero-sub { margin: 0; font-size: 12pt; color: var(--INK2); }
+
+.stack { display: flex; flex-direction: column; gap: 20px; }
+
+/* ---------- 卡片（圆角 14 / 内边距 20） ---------- */
+.card {
+  background: var(--CARD);
+  border: 1px solid var(--LINE);
+  border-radius: 14px;
+  padding: 20px;
+  min-width: 0;
+}
+.card-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.card-title { margin: 0; font-size: 11pt; font-weight: 700; color: var(--INK); }
+.card-sub { font-size: 9pt; color: var(--INK3); }
+.card-body { margin-top: 14px; }
+
+.btn {
+  border: 1px solid transparent;
+  border-radius: 8px;
+  padding: 7px 14px;
+  font-size: 10pt;
+  cursor: default;
+  appearance: none;
+  -webkit-appearance: none;
+  /* 底色/字色必须显式写：不写会退回 Chromium 的 UA 按钮脸（浅灰 240,240,240）+
+     var(--INK) 浅字 → 深色主题下白底白字（用户 2026-12-12 截图报的就是这个）。
+     未加变体类的 .btn 一律按「次级按钮」口径：BTN2 底 + BTN2 字。 */
+  background: var(--BTN2_BG);
+  color: var(--BTN2_FG);
+  display: inline-flex;       /* 2026-10-15：图标+文字改 flex 垂直居中——inline 基线对齐会把图标顶高 */
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.btn > span:not([class*="-ic"]) { line-height: 1; }   /* 文字行盒收进字形高度，与图标中心重合 */
+.btn-accent { background: var(--ACCENT); color: var(--INK_INV); }
+
+.btn-accent:hover { background: var(--ACCENT_HOVER); }
+
+.muted-note { margin: 0; font-size: 10pt; color: var(--INK3); }
+
+.btn[disabled] { opacity: .55; cursor: default; }
+/* 强调按钮禁用=真灰（2026-11-03 用户：启动慢时看不出被点过、容易连点）——
+   此前只是半透明蓝，不像禁用 */
+.btn-accent:disabled,
+.btn-accent[disabled] {
+  background-color: var(--LINE) !important; background-image: none !important;
+  border-color: var(--LINE) !important; color: var(--MUTED) !important;
+  opacity: 1 !important; cursor: default;
+  transition: none !important;   /* 禁用即时变灰，不吃变色过渡（否则要等 200ms+ 才变灰） */
+}
+
+.stat-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  display: inline-block;
+  flex: 0 0 auto;
+  background: var(--INK3);
+}
+.stat-dot.idle { background: var(--INK3); }
+.stat-dot.busy { background: var(--INK3); }   /* 进行中=灰球（等同未测），不走黄色 */
+.stat-dot.ok   { background: var(--OK); }
+.stat-dot.err  { background: var(--ERR); }
+
+.ask-box {
+  width: min(420px, 84vw);
+  background: var(--CARD);
+  border: 1px solid var(--LINE);
+  border-radius: 12px;
+  padding: 18px 20px;
+  box-shadow: 0 18px 48px rgba(15, 20, 40, 0.28);
+}
+.ask-title { font-size: 11pt; font-weight: 600; color: var(--INK); margin-bottom: 14px; }
+.ask-row { display: flex; align-items: center; gap: 10px; }
+.ask-label { flex: none; font-size: 12.5px; color: var(--INK2); }
+.ask-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 31px;
+  box-sizing: border-box;
+  background: var(--CARD_ALT);
+  color: var(--INK);
+  border: 1px solid var(--LINE);
+  border-radius: 8px;
+  padding: 0 10px;
+  font-family: inherit;
+  font-size: 12.5px;
+}
+.ask-input:focus { outline: none; border-color: var(--ACCENT_LINE); }
+
+.ask-btns { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+.ask-btn { height: 30px; padding: 0 18px; font-size: 12.5px; min-width: 68px; }   /* 规格以仓库删除弹窗 .nt-ok 为准（用户 2026-10-21） */
+/* 弹窗「取消」类按钮的次级口径 = .nt-cancel（CARD_ALT 底 + LINE 描边 + INK2 字）。
+   原先这两类没写底色，退回 Chromium 的 UA 浅灰按钮脸，深色主题下白底白字（用户 2026-12-12 报的同类问题）。 */
+.ask-btn:not(.ask-ok),
+.pc-cancel { background: var(--CARD_ALT); border-color: var(--LINE); color: var(--INK2); }
+.ask-ok { border: 1px solid var(--ACCENT_LINE); }   /* 主按钮描边同 .nt-ok */
+
+/* ---------- 按压反馈（用户 2026-10-17） ----------
+   训练中心的 开始/停止/刷新/选择：按下缩到 96%。按下走 120ms 平滑（快），松手回到基态的
+   300ms 回弹——与 .seg-opt / .nav-row / .act-btn 同一套口径。
+   开始 = .btn.btn-accent（停止是 .btn + *-danger，一并由 .btn 覆盖，:disabled 时不响应），
+   刷新 = *-btn2，选择 = *-pick（这两类不是 .btn，单独列）。 */
+.btn,
+.tl-btn2, .tc-btn2, .tf-btn2, .cm-btn2, .lm-btn2, .pl-btn2, .tp-btn2,
+.tl-pick, .tc-pick, .tf-pick, .cm-pick, .lm-pick, .tp-pick {
+  transition: transform 300ms cubic-bezier(.34, 1.32, .5, 1),
+              background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+.btn:active:not(:disabled),
+.tl-btn2:active, .tc-btn2:active, .tf-btn2:active, .cm-btn2:active, .lm-btn2:active,
+.pl-btn2:active, .tp-btn2:active,
+.tl-pick:active, .tc-pick:active, .tf-pick:active, .cm-pick:active, .lm-pick:active, .tp-pick:active {
+  transform: scale(.96);
+  transition: transform 120ms ease;
+}
+
+/* ---------- 输入控件统一焦点态（用户 2026-10-18）----------
+   Windows 上 Chromium 的默认焦点环是系统主色（金黄），跟这套浅色 UI 不搭；
+   全站一律去掉默认 outline，改为主色细边，各页自带的 :focus 规则仍可覆盖。 */
+input:focus, textarea:focus, select:focus,
+input:focus-visible, textarea:focus-visible, select:focus-visible {
+  outline: none;
+}
+input:not([type="checkbox"]):not([type="radio"]):focus,
+textarea:focus, select:focus {
+  border-color: var(--ACCENT_LINE);
+}
+/* 按钮焦点环（用户 2026-10-21：弹窗按钮高亮不能是黄色）：UA 默认环跟随系统主色（金黄），
+   同输入控件一律摘掉，改主色蓝环——与回收站 .ask-btn 的既有口径一致。 */
+button:focus { outline: none; }
+button:focus-visible { outline: 2px solid var(--ACCENT); outline-offset: 2px; }
+

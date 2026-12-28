@@ -1,0 +1,7 @@
+{
+  "name": "pico-flash-studio",
+  "version": "1.0.0",
+  "productName": "PICO 烧录工具",
+  "private": true,
+  "main": "main.js"
+}
